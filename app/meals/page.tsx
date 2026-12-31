@@ -325,13 +325,13 @@ export default function MealsPage() {
                   </div>
                 )}
 
-                <button className="purchase-btn" onClick={handlePurchase} disabled={isPurchasing}>
-                  {isPurchasing ? 'Processing...' : `Unlock for ${price}`}
-                </button>
+                <Link href="/premium" className="purchase-btn" style={{ display: 'block', textAlign: 'center', textDecoration: 'none' }}>
+                  Try Premium free for 7 days
+                </Link>
                 <button className="restore-btn" onClick={handleRestore} disabled={isPurchasing}>
                   {isPurchasing ? 'Restoring...' : 'Restore Purchase'}
                 </button>
-                <p className="purchase-note">One-time purchase. No subscription.</p>
+                <p className="purchase-note">Included in Premium, with unlimited AI checks and Health Vitals.</p>
                 <p className="paywall-legal">
                   By purchasing, you agree to our{' '}
                   <Link href="/disclaimer">Terms of Use (EULA)</Link> and{' '}

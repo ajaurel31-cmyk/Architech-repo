@@ -374,9 +374,9 @@ export default function VitalsPage() {
                 </div>
               )}
 
-              <button className="unlock-btn" onClick={handleUnlock} disabled={isPurchasing}>
-                {isPurchasing ? 'Processing...' : `Unlock Now - ${price}`}
-              </button>
+              <Link href="/premium" className="unlock-btn" style={{ display: 'block', textAlign: 'center', textDecoration: 'none' }}>
+                Try Premium free for 7 days
+              </Link>
 
               <button className="restore-btn" onClick={handleRestore} disabled={isPurchasing}>
                 {isPurchasing ? 'Restoring...' : 'Restore Purchase'}
