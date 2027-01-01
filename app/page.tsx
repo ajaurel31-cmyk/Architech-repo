@@ -2,6 +2,9 @@
 
 import React, { useState, useRef, useEffect, DragEvent, ChangeEvent } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { initializeStoreKit, isPremiumActive, isPremiumOffered } from '@/app/lib/storekit'
+import { getFreeChecksRemaining, recordFreeCheck, FREE_CHECKS_PER_WEEK } from '@/app/lib/free-checks'
 
 interface AnalysisResult {
   verdict: 'safe' | 'caution' | 'avoid'
@@ -30,6 +33,20 @@ export default function Home() {
   const [isAnalyzing, setIsAnalyzing] = useState(false)
   const [result, setResult] = useState<AnalysisResult | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const router = useRouter()
+  const [premium, setPremium] = useState(false)
+  const [offered, setOffered] = useState(false)
+  const [checksLeft, setChecksLeft] = useState<number>(FREE_CHECKS_PER_WEEK)
+
+  useEffect(() => {
+    setChecksLeft(getFreeChecksRemaining())
+    const loadPremium = async () => {
+      await initializeStoreKit()
+      setPremium(await isPremiumActive())
+      setOffered(await isPremiumOffered())
+    }
+    loadPremium()
+  }, [])
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const handleFile = (file: File) => {
@@ -92,6 +109,13 @@ export default function Home() {
   const handleAnalyze = async () => {
     if (images.length === 0) return
 
+    const hasPremium = premium || (await isPremiumActive())
+    const limitApplies = !hasPremium && (await isPremiumOffered())
+    if (limitApplies && getFreeChecksRemaining() <= 0) {
+      router.push('/premium')
+      return
+    }
+
     setIsAnalyzing(true)
     setError(null)
 
@@ -111,6 +135,10 @@ export default function Home() {
       }
 
       setResult(data)
+      if (limitApplies) {
+        recordFreeCheck()
+        setChecksLeft(getFreeChecksRemaining())
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred')
     } finally {
@@ -235,6 +263,15 @@ export default function Home() {
             'Check Food Safety'
           )}
         </button>
+
+        {!premium && offered && (
+          <p className="purchase-note">
+            {checksLeft > 0
+              ? `${checksLeft} of ${FREE_CHECKS_PER_WEEK} free checks left this week. `
+              : 'You have used your free checks this week. '}
+            <Link href="/premium">Get unlimited checks</Link>
+          </p>
+        )}
 
         {error && <div className="error-message" role="alert">{error}</div>}
 
