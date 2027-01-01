@@ -356,7 +356,7 @@ export async function getProductPrice(productId: string, fallback: string = ''):
   try {
     const { product } = await NativePurchases.getProduct({
       productIdentifier: productId,
-      productType: PURCHASE_TYPE.INAPP,
+      productType: productId === PRODUCT_IDS.PREMIUM_MONTHLY ? PURCHASE_TYPE.SUBS : PURCHASE_TYPE.INAPP,
     })
 
     if (product?.priceString) {
@@ -366,4 +366,27 @@ export async function getProductPrice(productId: string, fallback: string = ''):
   } catch {
     return fallback
   }
+}
+
+let premiumOfferedCache: boolean | null = null
+
+/**
+ * True when the Premium subscription can be bought on this device.
+ * Until Apple approves the subscription, the App Store doesn't return it,
+ * so the app keeps working as before (no weekly limit).
+ */
+export async function isPremiumOffered(): Promise<boolean> {
+  if (!Capacitor.isNativePlatform()) return false
+  if (premiumOfferedCache !== null) return premiumOfferedCache
+  try {
+    await initializeStoreKit()
+    const { product } = await NativePurchases.getProduct({
+      productIdentifier: PRODUCT_IDS.PREMIUM_MONTHLY,
+      productType: PURCHASE_TYPE.SUBS,
+    })
+    premiumOfferedCache = !!product?.identifier
+  } catch {
+    premiumOfferedCache = false
+  }
+  return premiumOfferedCache
 }

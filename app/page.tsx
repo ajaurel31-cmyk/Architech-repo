@@ -3,7 +3,7 @@
 import React, { useState, useRef, useEffect, DragEvent, ChangeEvent } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { initializeStoreKit, isPremiumActive } from '@/app/lib/storekit'
+import { initializeStoreKit, isPremiumActive, isPremiumOffered } from '@/app/lib/storekit'
 import { getFreeChecksRemaining, recordFreeCheck, FREE_CHECKS_PER_WEEK } from '@/app/lib/free-checks'
 
 interface AnalysisResult {
@@ -35,6 +35,7 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null)
   const router = useRouter()
   const [premium, setPremium] = useState(false)
+  const [offered, setOffered] = useState(false)
   const [checksLeft, setChecksLeft] = useState<number>(FREE_CHECKS_PER_WEEK)
 
   useEffect(() => {
@@ -42,6 +43,7 @@ export default function Home() {
     const loadPremium = async () => {
       await initializeStoreKit()
       setPremium(await isPremiumActive())
+      setOffered(await isPremiumOffered())
     }
     loadPremium()
   }, [])
@@ -108,7 +110,8 @@ export default function Home() {
     if (images.length === 0) return
 
     const hasPremium = premium || (await isPremiumActive())
-    if (!hasPremium && getFreeChecksRemaining() <= 0) {
+    const limitApplies = !hasPremium && (await isPremiumOffered())
+    if (limitApplies && getFreeChecksRemaining() <= 0) {
       router.push('/premium')
       return
     }
@@ -132,7 +135,7 @@ export default function Home() {
       }
 
       setResult(data)
-      if (!hasPremium) {
+      if (limitApplies) {
         recordFreeCheck()
         setChecksLeft(getFreeChecksRemaining())
       }
@@ -261,7 +264,7 @@ export default function Home() {
           )}
         </button>
 
-        {!premium && (
+        {!premium && offered && (
           <p className="purchase-note">
             {checksLeft > 0
               ? `${checksLeft} of ${FREE_CHECKS_PER_WEEK} free checks left this week. `
