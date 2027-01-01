@@ -143,7 +143,14 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'Unsupported image format. Use JPEG, PNG, GIF, or WebP' }, { status: 400 })
       }
 
-      const validatedMediaType = mediaType as typeof ALLOWED_MEDIA_TYPES[number]
+      // Use the real format from the file's first bytes; phones and browsers
+      // often label WebP or PNG photos as JPEG
+      const sniffed = base64Data.startsWith('/9j/') ? 'image/jpeg'
+        : base64Data.startsWith('iVBORw0KGgo') ? 'image/png'
+        : base64Data.startsWith('R0lGOD') ? 'image/gif'
+        : base64Data.startsWith('UklGR') ? 'image/webp'
+        : null
+      const validatedMediaType = (sniffed ?? mediaType) as typeof ALLOWED_MEDIA_TYPES[number]
 
       imageContents.push({
         type: 'image',
