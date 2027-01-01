@@ -205,7 +205,7 @@ export async function POST(request: NextRequest) {
     })
   } catch (error) {
     // Log detailed error server-side only (not exposed to client)
-    console.error('Analysis error:', error)
+    console.error('Analysis error:', error instanceof Anthropic.APIError ? `status=${error.status} ${error.message}` : error)
 
     if (error instanceof Anthropic.APIError) {
       if (error.status === 401) {
