@@ -1978,6 +1978,19 @@ body::before {
   font-weight: 600;
 }
 
+/* App Store badge (website only) */
+.app-store-badge {
+  display: inline-block;
+  margin-top: 0.5rem;
+  padding: 12px;
+  line-height: 0;
+}
+
+.app-store-badge img {
+  height: 48px;
+  width: auto;
+}
+
 /* Footer */
 .app-footer {
   margin-top: 2rem;

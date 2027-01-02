@@ -3,7 +3,7 @@
 import React, { useState, useRef, useEffect, DragEvent, ChangeEvent } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { initializeStoreKit, isPremiumActive, isPremiumOffered } from '@/app/lib/storekit'
+import { initializeStoreKit, isPremiumActive, isPremiumOffered, isNativePlatform } from '@/app/lib/storekit'
 import { getFreeChecksRemaining, recordFreeCheck, FREE_CHECKS_PER_WEEK } from '@/app/lib/free-checks'
 
 interface AnalysisResult {
@@ -37,6 +37,12 @@ export default function Home() {
   const [premium, setPremium] = useState(false)
   const [offered, setOffered] = useState(false)
   const [checksLeft, setChecksLeft] = useState<number>(FREE_CHECKS_PER_WEEK)
+  // Show the App Store badge on the website only, never inside the iOS app
+  const [showAppStoreBadge, setShowAppStoreBadge] = useState(false)
+
+  useEffect(() => {
+    setShowAppStoreBadge(!isNativePlatform())
+  }, [])
 
   useEffect(() => {
     setChecksLeft(getFreeChecksRemaining())
@@ -170,6 +176,16 @@ export default function Home() {
       <header className="header">
         <h1>Post-Kidney Transplant Nutrition Guide</h1>
         <p>Upload nutrition facts to check if they&apos;re safe for post-kidney transplant patients</p>
+        {showAppStoreBadge && (
+          <a
+            className="app-store-badge"
+            href="https://apps.apple.com/us/app/kidneycareplus/id6758591647"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <img src="/app-store-badge.svg" alt="Download on the App Store" width={144} height={48} />
+          </a>
+        )}
       </header>
 
       <div className="card">
